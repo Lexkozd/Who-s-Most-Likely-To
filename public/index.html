@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Who Is Most Likely To… — Room Party Quiz</title>
+  <link rel="icon" type="image/png" href="assets/titleRibbonLogo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-pattern" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button class="brand" id="brandBtn" type="button" aria-label="Most Likely To — Main Menu">
+          <img id="brandLogoDesktopImg" src="assets/titleRibbon.png" alt="Most Likely To" class="brand-ribbon-desktop" />
+          <img id="brandLogoMobileImg" src="assets/titleRibbonLogo.png" alt="MLT" class="brand-ribbon-mobile" />
+        </button>
+      </div>
+
+      <!-- In-Room Navigation Tabs -->
+      <nav class="nav-tabs room-only hidden" id="roomNavTabs" aria-label="Room navigation">
+        <button class="nav-tab active" data-view="play" type="button">
+          <span>Play</span>
+        </button>
+        <button class="nav-tab" data-view="room" type="button">
+          <span>Room &amp; Friends</span>
+        </button>
+      </nav>
+
+      <!-- In-Room Status & Global Theme Controls -->
+      <div class="topbar-right">
+        <div class="topbar-room-controls room-only hidden" id="roomTopbarControls">
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm theme-topbar-btn" id="openThemeModalBtn" title="Switch between Cozy and Dark theme">
+          Dark Theme
+        </button>
+        <div class="topbar-profile-menu" id="topbarProfileMenu">
+          <button
+            type="button"
+            class="topbar-profile-trigger"
+            id="topbarProfileMenuBtn"
+            title="Your Profile"
+            aria-expanded="false"
+            aria-haspopup="true"
+            aria-controls="profileDropdown"
+          >
+            <span class="friend-avatar" id="topbarProfileTriggerAvatar">?</span>
+          </button>
+          <div class="profile-dropdown hidden" id="profileDropdown" role="region" aria-label="Your Profile">
+            <div class="profile-dropdown-head">
+              <span class="profile-dropdown-title">Your Profile</span>
+              <span class="muted small">Saved on device</span>
+            </div>
+            <div class="profile-dropdown-body">
+              <button type="button" class="profile-avatar-btn" id="profileAvatarBtn" title="Click to draw your icon">
+                <span class="friend-avatar friend-avatar-xl" id="profileAvatarPreview">?</span>
+              </button>
+              <div class="profile-dropdown-fields">
+                <input
+                  type="text"
+                  id="profileNameInput"
+                  class="input input-sm profile-name-input"
+                  placeholder="Enter display name..."
+                  maxlength="40"
+                  autocomplete="off"
+                  aria-label="Your display name"
+                />
+              </div>
+            </div>
+            <div class="profile-dropdown-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="openDrawIconBtn">Draw Icon</button>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="clearProfileAvatarBtn">Remove Icon</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm room-only hidden" id="leaveRoomBtn">Leave</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 0: ROOM LOBBY ==================== -->
+    <section id="view-lobby" class="view active">
+      <div class="rejoin-banner hidden" id="rejoinRoomBanner">
+        <div class="rejoin-banner-info">
+          <span class="rejoin-code-tag" id="rejoinRoomCodeTag">------</span>
+          <div>
+            <strong id="rejoinRoomTitle">Previous Room</strong>
+            <div style="font-size:0.84rem;opacity:0.82;" id="rejoinRoomMeta">Your previous room is still active</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="rejoinPrevRoomBtn">Rejoin Previous Room →</button>
+      </div>
+      <div class="lobby-split">
+        <!-- Create a Room -->
+        <div class="panel panel-tactile" id="createRoomPanel">
+          <div class="panel-header">
+            <span class="step-num step-accent">+</span>
+            <div>
+              <h2>Create a Room</h2>
+            </div>
+          </div>
+
+          <form id="createRoomForm" class="stack-form">
+            <label class="field-label">
+              <span>Your Name *</span>
+              <input
+                type="text"
+                id="createOwnerName"
+                class="input"
+                placeholder="e.g. Alex"
+                maxlength="40"
+                autocomplete="off"
+                required
+              />
+            </label>
+
+            <!-- Game Mode Selector -->
+            <div class="config-box">
+              <div class="config-box-head">
+                <span class="config-box-title">Game Mode</span>
+              </div>
+              <div class="mode-segment" id="createGameModeSeg">
+                <button type="button" class="mode-seg-btn active" data-create-game-mode="party">Live Party</button>
+              </div>
+            </div>
+
+            <!-- Game Type Presets -->
+            <div class="config-box">
+              <div class="config-box-head">
+                <span class="config-box-title">Game Type</span>
+              </div>
+              <div class="pace-grid pace-grid-2" id="createPaceGrid">
+                <button type="button" class="pace-card active" data-create-pace="quick">
+                  <span class="pace-title">Quickplay</span>
+                </button>
+                <button type="button" class="pace-card" data-create-pace="custom">
+                  <span class="pace-title">Custom</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Collapsible Full Customizer (opened when Custom is active) -->
+            <div id="createCustomOptions" class="custom-options-panel hidden">
+              <!-- Custom Question Count Selector -->
+              <div class="config-box">
+                <div class="config-box-head">
+                  <span class="config-box-title">Number of Questions</span>
+                  <span class="config-box-hint" id="createCountHint">Balanced across 8 categories</span>
+                </div>
+                <div class="preset-pills" id="createCountPresets">
+                  <button type="button" class="preset-pill active" data-create-count="12">12</button>
+                  <button type="button" class="preset-pill" data-create-count="24">24</button>
+                  <button type="button" class="preset-pill" data-create-count="40">40</button>
+                  <button type="button" class="preset-pill" data-create-count="80">80</button>
+                  <button type="button" class="preset-pill" data-create-count="240">240</button>
+                </div>
+                <div class="custom-num-row">
+                  <label class="custom-num-label" for="createQuestionCount">Custom (1–300)</label>
+                  <input
+                    type="number"
+                    id="createQuestionCount"
+                    class="input input-sm input-num"
+                    min="1"
+                    max="300"
+                    value="12"
+                  />
+                </div>
+              </div>
+
+              <!-- Initial Friends -->
+              <label class="field-label">
+                <span>Initial Friend Names <span class="muted normal-weight">(optional, comma-separated)</span></span>
+                <input
+                  type="text"
+                  id="createFriendsInput"
+                  class="input"
+                  placeholder="Sam, Jordan, Maya, Chris..."
+                  maxlength="300"
+                  autocomplete="off"
+                />
+              </label>
+            </div>
+
+            <button type="submit" id="createRoomBtn" class="btn btn-primary btn-lg btn-full">
+              Create Room →
+            </button>
+          </form>
+        </div>
+
+        <!-- Join a Room -->
+        <div class="panel panel-tactile" id="joinRoomPanel">
+          <div class="panel-header">
+            <span class="step-num">→</span>
+            <div>
+              <h2>Join a Room</h2>
+            </div>
+          </div>
+
+          <div class="invite-banner hidden" id="inviteBanner">
+            <span class="step-num">2</span>
+            <span id="inviteBannerText">Invite link detected! Enter your name to join.</span>
+          </div>
+
+          <form id="joinRoomForm" class="stack-form">
+            <label class="field-label">
+              <span>6-Character Room Code *</span>
+              <input
+                type="text"
+                id="joinRoomCode"
+                class="input input-code"
+                placeholder="ABC234"
+                maxlength="6"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+            </label>
+
+            <label class="field-label">
+              <span>Your Name *</span>
+              <input
+                type="text"
+                id="joinPlayerName"
+                class="input"
+                placeholder="e.g. Sam"
+                maxlength="40"
+                autocomplete="off"
+                required
+              />
+            </label>
+
+            <label class="field-label" id="joinPasswordWrap">
+              <span>Room Password <span class="muted normal-weight">(if password-protected)</span></span>
+              <input
+                type="password"
+                id="joinRoomPassword"
+                class="input"
+                placeholder="Leave blank if no password"
+                maxlength="64"
+                autocomplete="off"
+              />
+              <span class="field-error hidden" id="joinPasswordError">Incorrect or missing room password.</span>
+            </label>
+
+            <button type="submit" id="joinRoomBtn" class="btn btn-dark btn-lg btn-full">
+              Join Room →
+            </button>
+          </form>
+
+          <!-- Embedded Public Rooms inside Join a Room -->
+          <div class="public-rooms-embedded" id="publicServersPanel">
+            <div class="public-servers-head">
+              <div class="public-servers-title-row">
+                <h2 class="public-rooms-stamp">PUBLIC ROOMS</h2>
+              </div>
+              <div class="public-servers-controls">
+                <input
+                  type="search"
+                  id="publicServersSearch"
+                  class="input input-sm public-search-input"
+                  placeholder="Search rooms..."
+                />
+                <button type="button" id="refreshPublicServersBtn" class="btn btn-secondary btn-sm">↻ Refresh</button>
+              </div>
+            </div>
+
+            <div id="publicServersEmpty" class="public-servers-empty"></div>
+
+            <div id="publicServersGrid" class="public-servers-grid hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: PLAY OVERVIEW / LIVE PARTY ==================== -->
+    <section id="view-play" class="view">
+      <!-- LIVE PARTY STAGE (shown when room.gameMode === 'party') -->
+      <div id="partyStageContainer" class="party-stage hidden">
+        <!-- Time's Up Banner (Live Party) -->
+        <div class="times-up-banner hidden" id="partyTimesUpBanner">
+          <div class="times-up-left">
+            <span class="times-up-icon">TIME</span>
+            <div>
+              <strong>Time's Up! Voting is locked.</strong>
+              <p class="muted small" id="partyTimesUpDesc">The game clock reached 00:00. Add more time, restart, remove the limit, or check Results!</p>
+            </div>
+          </div>
+          <div class="times-up-actions">
+            <button type="button" class="btn btn-primary btn-sm hidden" id="partyTimesUpExtendBtn">+2 Min</button>
+            <button type="button" class="btn btn-secondary btn-sm hidden" id="partyTimesUpRestartBtn">↺ Restart Timer</button>
+            <button type="button" class="btn btn-secondary btn-sm hidden" id="partyTimesUpRemoveBtn">∞ Remove Limit</button>
+          </div>
+        </div>
+
+        <!-- PARTY PHASE 1: LOBBY -->
+        <div id="partyPhaseLobby" class="hidden">
+          <div class="panel panel-tactile party-lobby-panel">
+            <div class="panel-title-row lobby-top-row">
+              <div class="lobby-code-topleft">
+                <button type="button" class="party-code-chip" id="partyLobbyCodeBtn" title="Click to copy Lobby Link" style="cursor:pointer;">
+                  <span class="muted small">Room</span>
+                  <strong id="partyLobbyCode">------</strong>
+                </button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="partyHowToPlayBtn" class="btn btn-secondary btn-sm">How to Play</button>
+                <button type="button" id="partyLobbyPublicBtn" class="btn btn-sm btn-visibility is-public">Public</button>
+              </div>
+            </div>
+
+            <div class="lobby-players-middle">
+              <div id="partyLobbyPlayers" class="party-lobby-players-two-col"></div>
+            </div>
+
+            <div class="lobby-action-bar lobby-action-bar-bottom">
+              <div class="lobby-action-left">
+                <div id="partyLobbyOwnerBar" class="party-owner-bar hidden">
+                  <button type="button" id="partyStartBtn" class="btn btn-primary btn-lg">
+                    Start Live Party →
+                  </button>
+                </div>
+                <div id="partyLobbyGuestWait" class="party-waiting-pill hidden">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <span id="partyLobbyGuestWaitText">Waiting for host to start the party…</span>
+                </div>
+              </div>
+              <div class="lobby-action-center">
+                <button type="button" id="partyReadyBtn" class="btn btn-ready btn-lg">
+                  Ready
+                </button>
+              </div>
+              <div class="lobby-action-right"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PARTY PHASE 2: VOTING -->
+        <div id="partyPhaseVoting" class="hidden">
+          <div class="party-hud">
+            <div class="party-hud-left">
+              <span class="pill pill-party" id="partyVotingRoundBadge">Round 1 / 12</span>
+            </div>
+            <div class="party-hud-right">
+              <span class="timer-pill hidden" id="partyGameTimerPill" title="Game countdown">03:00</span>
+              <span class="party-sync-dot" title="Synced live">● Live</span>
+            </div>
+          </div>
+
+          <div class="party-voted-strip" id="partyVotedPlayersStrip"></div>
+
+          <div class="card-stage">
+            <article class="quiz-card" id="partyVotingCard">
+              <div class="card-question-wrap">
+                <div class="question-prefix">Who is most likely to…</div>
+                <h2 class="question-body" id="partyVotingQuestionText">Loading card…</h2>
+              </div>
+
+              <div class="friends-vote-grid" id="partyFriendsGrid"></div>
+
+              <form class="custom-vote-form" id="partyCustomVoteForm">
+                <input
+                  type="text"
+                  id="partyCustomVoteInput"
+                  class="input"
+                  placeholder="Or type someone else's name..."
+                  maxlength="40"
+                  autocomplete="off"
+                />
+                <div class="party-vote-actions">
+                  <button type="submit" id="partyVoteSubmitBtn" class="btn btn-dark">Vote</button>
+                  <button type="button" id="partyRevealNowBtn" class="btn btn-primary hidden">Skip</button>
+                </div>
+              </form>
+            </article>
+          </div>
+
+          <div class="party-owner-control-bar hidden" id="partyVotingOwnerBar">
+            <span class="owner-chip">Host Controls</span>
+            <div class="party-owner-btns">
+              <button type="button" id="partyEndEarlyBtn" class="btn btn-secondary btn-sm">End Party</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PARTY PHASE 3: REVEAL -->
+        <div id="partyPhaseReveal" class="hidden">
+          <div class="panel panel-tactile party-reveal-intro-card hidden" id="partyRevealIntroCard">
+            <div class="party-reveal-intro-eyebrow" id="partyRevealIntroEyebrow">Round 1 · Results</div>
+            <h2 class="party-reveal-intro-heading" id="partyRevealIntroHeading">Let's see who is most likely to…</h2>
+            <div class="party-reveal-intro-rule" aria-hidden="true"></div>
+            <p class="party-reveal-intro-prompt" id="partyRevealIntroPrompt"></p>
+            <div class="party-reveal-intro-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+
+          <div id="partyRevealResultsWrap">
+          <div class="party-hud">
+            <div class="party-hud-left">
+              <span class="pill pill-party" id="partyRevealRoundBadge">Round 1 / 12 · Reveal</span>
+            </div>
+            <div class="party-hud-right"></div>
+          </div>
+
+          <div class="panel panel-tactile party-reveal-card">
+            <div class="question-prefix">Who is most likely to…</div>
+            <h2 class="party-reveal-question" id="partyRevealQuestionText">Question</h2>
+
+            <div class="party-winner-spotlight" id="partyRevealWinnerBox"></div>
+
+            <div class="party-reveal-bars" id="partyRevealBars"></div>
+            <div class="party-reveal-voters" id="partyRevealVoters"></div>
+
+            <div class="party-reveal-footer">
+              <div id="partyRevealOwnerBar" class="party-owner-bar hidden">
+                <button type="button" id="partyNextCardBtn" class="btn btn-primary btn-lg">Next Card →</button>
+                <button type="button" id="partyRevealFinishBtn" class="btn btn-secondary">Finish Party</button>
+              </div>
+              <div id="partyRevealGuestWait" class="party-waiting-pill hidden">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span id="partyRevealGuestWaitText">Waiting for host to deal the next card…</span>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- PARTY PHASE 4: FINISHED -->
+        <div id="partyPhaseFinished" class="hidden">
+          <div class="hero-card party-finale-hero">
+            <div class="hero-meta">
+              <span class="pill pill-party">Party Complete!</span>
+              <span class="pill pill-neutral" id="partyFinalStatsPill">0 votes · 0 rounds</span>
+            </div>
+            <h1 class="sr-only hero-title" id="partyFinalTitle">Final Results</h1>
+            <img class="final-results-banner-img" id="partyFinalBannerImg" src="assets/Final%20Results.png" alt="Final Results" />
+            <p class="hero-subtitle" id="partyFinalSubtitle">Here is who your group crowned the most likely across every round.</p>
+
+            <div class="party-finale-actions">
+              <div id="partyFinishedOwnerBar" class="party-owner-btns hidden">
+                <button type="button" id="partyResetLobbyBtn" class="btn btn-secondary">Back to Lobby</button>
+                <button type="button" id="partyPlayAgainBtn" class="btn btn-primary">Play Again</button>
+              </div>
+              <div class="party-owner-btns">
+                <button type="button" id="partyFinalGoResultsBtn" class="btn btn-secondary btn-sm">Full Results Tab</button>
+                <button type="button" id="partyFinalGoFeedBtn" class="btn btn-ghost btn-sm">Live Feed</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Final Podium -->
+          <div class="panel panel-tactile podium-stage-panel" id="partyPodiumPanel">
+            <div class="panel-title-row">
+              <h3 style="margin:0;">Final Podium</h3>
+            </div>
+            <div id="partyFinalPodium"></div>
+          </div>
+
+          <!-- All Scores -->
+          <div class="panel">
+            <div class="panel-title-row">
+              <h3>All Scores</h3>
+              <span class="muted small">Total votes received across the party</span>
+            </div>
+            <div id="partyFinalScores" class="leaderboard-list"></div>
+          </div>
+
+          <!-- Category Champions -->
+          <div class="panel">
+            <div class="panel-title-row">
+              <h3>Category Champions</h3>
+              <span class="muted small">Top pick in each of the 8 categories</span>
+            </div>
+            <div id="partyFinalCategoryAwards" class="awards-grid"></div>
+          </div>
+
+          <!-- Round-by-Round Recap -->
+          <div class="panel">
+            <div class="panel-title-row">
+              <h3>Round-by-Round Recap</h3>
+              <span class="muted small" id="partyFinalRecapSub">Every card from this party</span>
+            </div>
+            <div id="partyFinalRecap" class="question-results-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLASSIC SELF-PACED PLAY OVERVIEW (shown when room.gameMode !== 'party') -->
+      <div id="classicPlayContainer">
+      <div class="hero-card">
+        <div class="hero-meta">
+          <span class="pill pill-accent" id="playDeckPill">80 Preselected Questions · 10 per Category</span>
+          <span class="pill pill-neutral" id="playPlayersPill">1 player in room</span>
+          <span class="pill pill-timer hidden" id="playTimerPill">Timer</span>
+        </div>
+        <h1 class="hero-title" id="playRoomTitle">Who Is Most Likely To…</h1>
+        <p class="hero-subtitle" id="playRoomSubtitle">Preselected Questions for the Group Chat</p>
+      </div>
+
+      <!-- Time's Up Banner (Play Overview) -->
+      <div class="times-up-banner hidden" id="playTimesUpBanner">
+        <div class="times-up-left">
+          <span class="times-up-icon">TIME</span>
+          <div>
+            <strong>Time's Up! Voting is locked.</strong>
+            <p class="muted small" id="playTimesUpDesc">The game countdown has ended. Add more time, restart, remove the limit, or view Results!</p>
+          </div>
+        </div>
+        <div class="times-up-actions">
+          <button type="button" class="btn btn-primary btn-sm hidden" id="playTimesUpExtendBtn">+2 Min</button>
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="playTimesUpRestartBtn">↺ Restart Timer</button>
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="playTimesUpRemoveBtn">∞ Remove Limit</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="playTimesUpResultsBtn">View Results</button>
+        </div>
+      </div>
+
+      <!-- Total Game Timer Control Bar (Play Overview) -->
+      <div class="panel total-timer-bar hidden" id="playTimerPanel">
+        <div class="total-timer-left">
+          <span class="timer-clock-badge" id="playTimerDisplay">10:00</span>
+          <div>
+            <strong id="playTimerHeading">Per-Game Countdown</strong>
+            <div class="muted small" id="playTimerStatus">Ready to start</div>
+          </div>
+        </div>
+        <div class="total-timer-actions hidden" id="playTimerOwnerBtns">
+          <button type="button" class="btn btn-primary btn-sm" id="playTimerStartBtn">▶ Start</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="playTimerPauseBtn">Pause</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="playTimerExtendBtn">+ +2m</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="playTimerResetBtn">↺ Reset</button>
+        </div>
+      </div>
+
+      <div class="play-overview-grid">
+        <!-- Player Progress & Big Start CTA -->
+        <div class="panel panel-tactile play-cta-panel">
+          <div class="play-identity-row">
+            <div class="play-avatar-group">
+              <span class="friend-avatar friend-avatar-lg" id="playMyAvatar">?</span>
+              <div>
+                <div class="play-player-name">
+                  <span id="playMyName">Player</span>
+                  <span class="owner-chip hidden" id="playOwnerChip">Owner</span>
+                </div>
+                <div class="muted small" id="playProgressSubtitle">0 of 80 questions answered</div>
+              </div>
+            </div>
+            <div class="play-big-fraction" id="playProgressFraction">0 / 80</div>
+          </div>
+
+          <div class="progress-track progress-track-lg">
+            <div class="progress-fill" id="playOverviewProgressFill" style="width: 0%"></div>
+          </div>
+
+          <div class="play-cta-actions">
+            <button type="button" id="startRoomGameBtn" class="btn btn-primary btn-lg">
+              Start Game →
+            </button>
+            <button type="button" id="classicReadyBtn" class="btn btn-ready btn-lg">
+              Ready Up
+            </button>
+            <button type="button" id="playGoFeedBtn" class="btn btn-secondary btn-lg">
+              Open Live Feed
+            </button>
+          </div>
+
+          <div class="play-invite-inline">
+            <span class="muted small" id="playInviteInlineText">Invite friends to play the same cards:</span>
+            <button type="button" class="link-btn small" id="playCopyInviteBtn">Copy invite link →</button>
+          </div>
+        </div>
+
+        <!-- Players in Room -->
+        <div class="panel">
+          <div class="panel-title-row">
+            <div class="ready-header-pills">
+              <h3>Players in Room</h3>
+              <span class="pill pill-ready-count" id="classicReadyCountPill">0 / 1 Ready</span>
+            </div>
+            <button type="button" class="link-btn small" id="playManageRoomBtn">Room &amp; Friends →</button>
+          </div>
+          <div id="playPlayersList" class="mini-players-list"></div>
+        </div>
+      </div>
+
+      <!-- 8-Category Preselected Deck Breakdown -->
+      <div class="panel">
+        <div class="panel-title-row">
+          <h3 id="playDeckBreakdownTitle">Room's Deck Breakdown</h3>
+          <span class="muted small" id="playDeckBreakdownSub">Balanced across all 8 categories, shuffled</span>
+        </div>
+        <div class="deck-cat-grid" id="playDeckCatGrid"></div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUIZ CARD FLOW ==================== -->
+    <section id="view-quiz" class="view">
+      <div class="quiz-hud">
+        <div class="hud-left">
+          <button type="button" id="exitQuizBtn" class="btn btn-ghost btn-sm">← Overview</button>
+        </div>
+        <div class="hud-center">
+          <span class="progress-text" id="hudProgressText">1 / 80</span>
+          <span class="timer-pill hidden" id="quizTimerPill">15s</span>
+          <span class="save-badge" id="saveStatusBadge">Saved ✓</span>
+        </div>
+        <div class="hud-right">
+          <button type="button" id="openDrawerBtn" class="btn btn-secondary btn-sm">Deck Map</button>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="quizProgressFill" style="width: 0%"></div>
+      </div>
+
+      <!-- Time's Up Lock Banner (Quiz View) -->
+      <div class="times-up-banner hidden" id="quizTimesUpBanner">
+        <div class="times-up-left">
+          <span class="times-up-icon">TIME</span>
+          <div>
+            <strong>Time's Up! Voting is locked.</strong>
+            <p class="muted small" id="quizTimesUpDesc">The room clock reached 00:00. Keep playing by adding time, restarting, or removing the limit — or view Results!</p>
+          </div>
+        </div>
+        <div class="times-up-actions">
+          <button type="button" class="btn btn-primary btn-sm hidden" id="quizTimesUpExtendBtn">+2 Min</button>
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="quizTimesUpRestartBtn">↺ Restart Timer</button>
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="quizTimesUpRemoveBtn">∞ Remove Limit</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="quizTimesUpResultsBtn">View Results</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="quizTimesUpFeedBtn">Live Feed</button>
+        </div>
+      </div>
+
+      <div class="card-stage">
+        <article class="quiz-card" id="quizCard">
+          <div class="card-top">
+            <span class="cat-badge" id="cardCatBadge">Category</span>
+            <span class="qid-badge" id="cardQidBadge">Card 1 / 80 · Q001</span>
+          </div>
+
+          <!-- Per-Question Countdown Bar -->
+          <div class="per-q-timer-wrap hidden" id="perQuestionTimerWrap">
+            <div class="per-q-timer-head">
+              <span class="per-q-timer-label">Card Countdown</span>
+              <span class="per-q-timer-val" id="perQuestionTimerText">15s</span>
+            </div>
+            <div class="per-q-timer-track">
+              <div class="per-q-timer-fill" id="perQuestionTimerFill" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="card-question-wrap">
+            <div class="question-prefix">Who is most likely to…</div>
+            <h2 class="question-body" id="cardQuestionText">Loading question…</h2>
+          </div>
+
+          <div class="friends-vote-grid" id="cardFriendsGrid"></div>
+
+          <form class="custom-vote-form" id="customVoteForm">
+            <input
+              type="text"
+              id="customVoteInput"
+              class="input"
+              placeholder="Or type someone else's name (auto-added to quick-pick)..."
+              maxlength="40"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-dark">Vote</button>
+          </form>
+        </article>
+      </div>
+
+      <div class="quiz-controls">
+        <button type="button" id="prevCardBtn" class="btn btn-secondary">← Back</button>
+        <div class="quiz-controls-mid">
+          <button type="button" id="clearAnswerBtn" class="btn btn-ghost btn-sm hidden">Clear Vote</button>
+          <span class="kbd-hint">Keys: <kbd>1</kbd>–<kbd>9</kbd> pick · <kbd>←</kbd><kbd>→</kbd> move · <kbd>S</kbd> skip</span>
+        </div>
+        <button type="button" id="skipCardBtn" class="btn btn-secondary">Skip →</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: COMPLETION SCREEN ==================== -->
+    <section id="view-complete" class="view">
+      <div class="complete-card">
+        <div class="complete-emoji">COMPLETE</div>
+        <h2 id="completeTitle">Deck Complete!</h2>
+        <p class="muted" id="completeSubtitle">Your votes are live in the room feed and leaderboard.</p>
+
+        <div class="complete-stats" id="completeStats"></div>
+
+        <div class="complete-actions">
+          <button type="button" id="completeViewFeedBtn" class="btn btn-primary btn-lg">Open Live Feed</button>
+          <button type="button" id="completeViewResultsBtn" class="btn btn-secondary btn-lg">View Results</button>
+          <button type="button" id="completeMoreBtn" class="btn btn-ghost btn-lg">Back to Overview</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: LIVE FEED (NICHENAUT-STYLE) ==================== -->
+    <section id="view-feed" class="view">
+      <div class="feed-header-card">
+        <div class="feed-header-top">
+          <div>
+            <h1 class="section-title">Live Answer Feed</h1>
+          </div>
+
+          <div class="feed-header-actions">
+            <button type="button" id="refreshFeedBtn" class="btn btn-secondary btn-sm">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div class="feed-filter-bar">
+          <input
+            type="search"
+            id="feedSearchInput"
+            class="input input-sm feed-search-input"
+            placeholder="Filter by name or question..."
+          />
+        </div>
+      </div>
+
+      <div id="feedEmptyState" class="empty-state hidden">
+        <div class="empty-emoji">LIVE FEED</div>
+        <h3>The live feed is warming up!</h3>
+        <p class="muted">As soon as anyone in the room votes on a card, their answer drops in right here.</p>
+        <button type="button" class="btn btn-primary" id="feedEmptyPlayBtn">Cast the First Vote →</button>
+      </div>
+
+      <div id="feedStream" class="feed-stream"></div>
+    </section>
+
+    <!-- ==================== VIEW 5: RESULTS & LEADERBOARD ==================== -->
+    <section id="view-results" class="view">
+      <div class="results-header">
+        <div>
+          <div class="results-title-meta">
+            <h1 class="section-title">Live Results &amp; Leaderboard</h1>
+          </div>
+          <p class="muted" id="resultsSubtitle">Scoped to this room's preselected questions.</p>
+        </div>
+        <div class="results-actions">
+          <button type="button" id="refreshResultsBtn" class="btn btn-secondary btn-sm">↻ Refresh</button>
+          <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">⬇ Export CSV</button>
+          <a href="#" id="exportJsonLink" class="btn btn-secondary btn-sm" download>⬇ JSON</a>
+        </div>
+      </div>
+
+      <div id="resultsEmptyState" class="empty-state hidden">
+        <div class="empty-emoji">RESULTS</div>
+        <h3>No votes cast in this room yet!</h3>
+        <p class="muted" id="resultsEmptyText">Vote on a few cards to unlock the live leaderboard, friend spotlight, and category awards.</p>
+        <button type="button" class="btn btn-primary" id="emptyGoPlayBtn">Start Voting →</button>
+      </div>
+
+      <div id="resultsContent">
+        <!-- Top KPI Strip -->
+        <div class="kpi-grid" id="resultsKpis"></div>
+
+        <!-- Overall Leaderboard + Friend Spotlight -->
+        <div class="results-two-col">
+          <div class="panel">
+            <div class="panel-title-row">
+              <h3>Overall "Most Likely" Standings</h3>
+              <span class="muted small">Click a name to inspect</span>
+            </div>
+            <div id="overallLeaderboard" class="leaderboard-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title-row">
+              <h3 id="spotlightTitle">Friend Spotlight</h3>
+              <button type="button" class="link-btn small hidden" id="clearSpotlightBtn">Show all</button>
+            </div>
+            <div id="friendSpotlightBody" class="spotlight-body">
+              <p class="muted">Click any friend on the leaderboard to see the top questions everyone picked them for.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Champions -->
+        <div class="panel">
+          <div class="panel-title-row">
+            <h3>Category Champions</h3>
+            <span class="muted small" id="resultsCatAwardsSub">Most votes in each of the 8 categories</span>
+          </div>
+          <div class="awards-grid" id="categoryAwardsGrid"></div>
+        </div>
+
+        <!-- Question-by-Question Breakdown -->
+        <div class="panel">
+          <div class="breakdown-toolbar">
+            <div>
+              <h3 id="resultsBreakdownTitle">Question Breakdown</h3>
+              <p class="muted small" id="breakdownCountLabel">Showing answered questions</p>
+            </div>
+            <div class="breakdown-controls">
+              <input
+                type="search"
+                id="resultsSearchInput"
+                class="input input-sm"
+                placeholder="Search questions or names..."
+              />
+              <label class="inline-check" id="showVotersWrap">
+                <input type="checkbox" id="showVotersToggle" checked />
+                <span>Show who voted</span>
+              </label>
+              <label class="inline-check">
+                <input type="checkbox" id="showUnansweredResultsToggle" />
+                <span>Include unanswered</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="filter-pills" id="resultsCatFilters"></div>
+          <div class="question-results-list" id="questionResultsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: ROOM & FRIENDS ==================== -->
+    <section id="view-room" class="view">
+      <div class="results-header">
+        <div>
+          <h1 class="section-title">Room &amp; Friends</h1>
+          <p class="muted">Share the invite link, view players' progress, and manage room settings.</p>
+        </div>
+      </div>
+
+      <!-- Invite Banner Card -->
+      <div class="panel panel-tactile invite-share-panel">
+        <div class="invite-share-left">
+          <div class="kpi-label">Room Invite Code</div>
+          <div class="invite-big-code" id="roomBigCode">------</div>
+        </div>
+        <div class="invite-share-right">
+          <div class="invite-url-box" id="roomShareUrl">http://localhost:3000/?room=------</div>
+          <div class="invite-share-btns">
+            <button type="button" id="copyInviteLinkBtn" class="btn btn-primary">Copy Invite Link</button>
+            <button type="button" id="copyRoomCodeBtn" class="btn btn-secondary">Copy Code</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Merged Players & Quick-Pick Friend Roster -->
+      <div class="panel panel-tactile" id="mergedRosterPlayersPanel">
+        <div class="panel-title-row">
+          <div>
+            <h3 style="margin:0;">Players &amp; Friend Roster</h3>
+            <p class="muted small" id="rosterHelpText" style="margin:4px 0 0;">Joined room players and quick-pick voting names in one place.</p>
+          </div>
+          <span class="pill pill-neutral" id="roomPlayersCountLabel">0 players</span>
+        </div>
+
+        <form id="addFriendForm" class="custom-row hidden" style="margin-top:12px;">
+          <input
+            type="text"
+            id="newFriendInput"
+            class="input"
+            placeholder="Add friend name(s), e.g. Maya, Chris, Devin..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">Add Friend</button>
+        </form>
+
+        <div id="roomPlayersList" class="respondents-list" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- Owner Controls Panel (Visible ONLY when isOwner === true) -->
+      <div class="panel owner-panel hidden" id="ownerControlsPanel">
+        <div class="panel-title-row" style="margin-bottom:10px;">
+          <div>
+            <h3>Room Owner Controls</h3>
+            <p class="muted small">Manage voter privacy, public listing &amp; password, game timer, or deck size.</p>
+          </div>
+          <span class="owner-chip">Owner Access</span>
+        </div>
+
+        <div class="owner-controls-grid">
+          <!-- Voter Privacy / Reveal Toggle Box -->
+          <div class="owner-subcard">
+            <div class="owner-subcard-head">
+              <h4>Voter Privacy</h4>
+              <span class="anon-pill anon-on" id="ownerAnonStatusPill">Voters Hidden</span>
+            </div>
+            <p class="muted small" id="ownerAnonDesc" style="margin:0;">
+              Voter names are currently hidden on reveals. Flip this whenever you're ready!
+            </p>
+            <button type="button" id="ownerToggleAnonBtn" class="btn btn-reveal btn-sm" style="align-self:flex-start;">
+              Reveal Voters
+            </button>
+          </div>
+
+          <!-- Visibility & Password Controls -->
+          <div class="owner-subcard" id="ownerAccessSubcard">
+            <div class="owner-subcard-head">
+              <h4>Public Listing &amp; Password</h4>
+              <span class="pill pill-neutral" id="ownerPasswordStatusPill">Open</span>
+            </div>
+
+            <label class="toggle-label">
+              <input type="checkbox" id="ownerPublicToggle" />
+              <span>List in Public Servers</span>
+            </label>
+
+            <div class="custom-row" style="flex-wrap:wrap;">
+              <input
+                type="password"
+                id="ownerPasswordInput"
+                class="input input-sm"
+                style="flex:1;min-width:140px;"
+                placeholder="Set/change password..."
+                maxlength="64"
+                autocomplete="new-password"
+              />
+              <button type="button" id="ownerSaveAccessBtn" class="btn btn-secondary btn-sm">Save</button>
+              <button type="button" id="ownerClearPasswordBtn" class="btn btn-ghost btn-sm hidden">Clear</button>
+            </div>
+          </div>
+
+          <!-- Game Timer Toggle -->
+          <div class="owner-subcard owner-subcard-wide" id="ownerTimerSubcard">
+            <div class="owner-subcard-head">
+              <label class="toggle-label" style="margin:0;">
+                <input type="checkbox" id="ownerGameTimerToggle" />
+                <span class="config-box-title">Enable Game Timer</span>
+              </label>
+              <span class="pill pill-timer" id="ownerTimerStatusPill">Off</span>
+            </div>
+
+            <div id="ownerGameTimerConfigWrap" class="hidden">
+              <div class="preset-pills" id="ownerGameTimerPresets">
+                <button type="button" class="preset-pill" data-owner-game-min="3">3m</button>
+                <button type="button" class="preset-pill" data-owner-game-min="5">5m</button>
+                <button type="button" class="preset-pill" data-owner-game-min="10">10m</button>
+                <button type="button" class="preset-pill" data-owner-game-min="15">15m</button>
+              </div>
+              <div class="custom-num-row" style="margin-top:8px;">
+                <label class="custom-num-label" for="ownerGameTimerInput">Custom</label>
+                <input
+                  type="number"
+                  id="ownerGameTimerMinutes"
+                  class="input input-sm input-num"
+                  min="1"
+                  max="120"
+                  value="5"
+                />
+                <button type="button" id="ownerSaveTimerBtn" class="btn btn-secondary btn-sm">Apply</button>
+              </div>
+            </div>
+
+            <div class="owner-clock-controls hidden" id="ownerGameClockBar">
+              <span class="timer-clock-badge" id="ownerClockDisplay">03:00</span>
+              <span class="muted small" id="ownerClockStatus">Ready</span>
+              <button type="button" id="ownerTimerStartBtn" class="btn btn-primary btn-sm">▶ Start</button>
+              <button type="button" id="ownerTimerPauseBtn" class="btn btn-secondary btn-sm">Pause</button>
+              <button type="button" id="ownerTimerExtendBtn" class="btn btn-secondary btn-sm">+2m</button>
+              <button type="button" id="ownerTimerResetBtn" class="btn btn-ghost btn-sm">↺ Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Re-roll Deck & Question Count Danger Zone -->
+        <div class="reroll-zone">
+          <div class="reroll-zone-main">
+            <h4 id="rerollZoneTitle">Re-roll Deck &amp; Question Count</h4>
+            <p class="muted small" id="rerollZoneDesc">
+              Rerolls the current deck for a fresh set of cards ready to be dealt out for more chaos.
+            </p>
+            <div class="reroll-count-controls">
+              <div class="preset-pills" id="ownerRerollPresets">
+                <button type="button" class="preset-pill active" data-owner-reroll-count="12">12</button>
+                <button type="button" class="preset-pill" data-owner-reroll-count="24">24</button>
+                <button type="button" class="preset-pill" data-owner-reroll-count="40">40</button>
+                <button type="button" class="preset-pill" data-owner-reroll-count="80">80</button>
+                <button type="button" class="preset-pill" data-owner-reroll-count="160">160</button>
+              </div>
+              <div class="custom-num-row">
+                <label class="custom-num-label" for="ownerRerollCount">Custom (1–300)</label>
+                <input
+                  type="number"
+                  id="ownerRerollCount"
+                  class="input input-sm input-num"
+                  min="1"
+                  max="300"
+                  value="12"
+                />
+                <span class="muted small" id="ownerRerollHint">Balanced across 8 categories</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="rerollDeckBtn" class="btn btn-danger">
+            Apply &amp; Re-roll Deck
+          </button>
+        </div>
+      </div>
+    </section>
+    <!-- Big Game Timer underneath main game area -->
+    <div class="bottom-game-timer-bar hidden" id="bottomGameTimerBar" aria-live="polite">
+      <div class="vintage-clock-widget" id="bottomTimerClockWidget" aria-hidden="true">
+        <img class="vintage-clock-face" id="bottomTimerClockFace" src="/assets/vintage-clock-face.png" alt="">
+        <svg class="vintage-clock-hands" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="vintage-clock-arc-track" cx="50" cy="50" r="46.5" fill="none" stroke="rgba(200,155,60,0.22)" stroke-width="3.2"/>
+          <circle class="vintage-clock-arc" id="bottomTimerClockArc" cx="50" cy="50" r="46.5" fill="none" stroke="#D4A43C" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="292.17" stroke-dashoffset="0" transform="rotate(-90 50 50)" data-progress="0"/>
+          <g class="vintage-clock-hand-progress" id="bottomTimerClockProgressArm" data-deg="0">
+            <path d="M50 56 L47.2 50 L49.1 24 L50 18 L50.9 24 L52.8 50 Z" fill="#2A1C12" stroke="#F6EBCD" stroke-width="0.6" stroke-linejoin="round"/>
+          </g>
+          <g class="vintage-clock-hand-sweep" id="bottomTimerClockArm" data-deg="0">
+            <path d="M50 61 L48.8 50 L49.55 15 L50 10.5 L50.45 15 L51.2 50 Z" fill="#8B1E1E" stroke="#4D0E0E" stroke-width="0.4" stroke-linejoin="round"/>
+            <circle cx="50" cy="61" r="1.8" fill="#8B1E1E" stroke="#C89B3C" stroke-width="0.6"/>
+          </g>
+          <circle cx="50" cy="50" r="3.6" fill="#C89B3C" stroke="#3D2914" stroke-width="1"/>
+          <circle cx="50" cy="50" r="1.3" fill="#2A1C12"/>
+        </svg>
+      </div>
+      <div class="bottom-timer-meta">
+        <div class="bottom-timer-label">Game Clock</div>
+        <span class="bottom-timer-display" id="bottomGameTimerPill">03:00</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Live Party: All Players Have Voted Overlay -->
+  <div class="party-all-voted-overlay hidden" id="partyAllVotedOverlay" role="dialog" aria-live="polite" aria-labelledby="partyAllVotedTitle">
+    <div class="party-all-voted-card panel panel-tactile">
+      <div class="party-all-voted-eyebrow" id="partyAllVotedEyebrow">Round 1 · All Votes Locked</div>
+      <h2 class="party-all-voted-title" id="partyAllVotedTitle">All players have voted</h2>
+      <p class="party-all-voted-sub" id="partyAllVotedSub">Ready to see who the group picked.</p>
+      <div class="party-all-voted-actions">
+        <button type="button" id="partyAllVotedRevealBtn" class="btn btn-primary btn-lg hidden">See Results →</button>
+        <button type="button" id="partyAllVotedDismissBtn" class="btn btn-secondary">Change Vote</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deck Map Drawer (Jump to any card in the room deck) -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop">
+    <aside class="drawer" aria-label="Deck Navigator">
+      <div class="drawer-header">
+        <div>
+          <h3 id="drawerTitle">Deck Map</h3>
+          <p class="muted small" id="drawerSummary">Jump to any card in this room's deck</p>
+        </div>
+        <button type="button" id="closeDrawerBtn" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="drawer-cats" id="drawerCatJumps"></div>
+      <div class="drawer-grid" id="drawerQuestionGrid"></div>
+    </aside>
+  </div>
+
+  <!-- Join Public Server Modal -->
+  <div class="modal-backdrop hidden" id="publicJoinModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="publicJoinTitle">
+    <div class="modal-card panel-tactile">
+      <div class="modal-header">
+        <div>
+          <h3 id="publicJoinTitle">Join Server</h3>
+          <div class="modal-meta-row" id="publicJoinMeta"></div>
+        </div>
+        <button type="button" id="closePublicJoinModalBtn" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <form id="publicJoinForm" class="stack-form">
+        <label class="field-label">
+          <span>Your Name *</span>
+          <input
+            type="text"
+            id="publicJoinName"
+            class="input"
+            placeholder="e.g. Sam"
+            maxlength="40"
+            autocomplete="off"
+            required
+          />
+        </label>
+        <label class="field-label hidden" id="publicJoinPasswordWrap">
+          <span>Room Password *</span>
+          <input
+            type="password"
+            id="publicJoinPassword"
+            class="input"
+            placeholder="Enter server password..."
+            maxlength="64"
+            autocomplete="off"
+          />
+        </label>
+        <div class="field-error hidden" id="publicJoinError"></div>
+        <div class="modal-actions">
+          <button type="button" id="cancelPublicJoinBtn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="publicJoinSubmitBtn" class="btn btn-primary">Join Room →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Host Room Password Prompt Modal -->
+  <div class="modal-backdrop hidden" id="hostPasswordPromptBackdrop" role="dialog" aria-modal="true" aria-labelledby="hostPasswordPromptTitle">
+    <div class="modal-card panel-tactile">
+      <div class="modal-header">
+        <div>
+          <h3 id="hostPasswordPromptTitle">Set a Room Password?</h3>
+          <p class="muted small" style="margin:0;">Your room will be listed publicly. Add an optional password or skip to leave it open.</p>
+        </div>
+        <button type="button" id="closeHostPasswordPromptBtn" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <form id="hostPasswordPromptForm" class="stack-form">
+        <label class="field-label">
+          <span>Room Password <span class="muted normal-weight">(optional)</span></span>
+          <input
+            type="password"
+            id="hostPasswordPromptInput"
+            class="input"
+            placeholder="Leave blank or enter password..."
+            maxlength="64"
+            autocomplete="new-password"
+          />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="skipHostPasswordBtn" class="btn btn-secondary">Skip</button>
+          <button type="submit" id="confirmHostPasswordBtn" class="btn btn-primary">Set Password &amp; Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Leave Room Confirmation Modal (Minimal) -->
+  <div class="modal-backdrop hidden" id="leaveConfirmModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="leaveConfirmTitle">
+    <div class="modal-card panel-tactile leave-modal-compact" id="leaveConfirmModalCard">
+      <h3 id="leaveConfirmTitle" style="margin:0;">Leave Room?</h3>
+      <div class="leave-modal-actions">
+        <button type="button" id="cancelLeaveRoomBtn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirmLeaveRoomBtn" class="btn btn-danger">Leave</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawful 2 Icon Editor Modal -->
+  <div class="modal-backdrop hidden" id="drawIconModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawIconTitle">
+    <div class="modal-card modal-card-draw panel-tactile" id="drawIconModalCard">
+      <div class="modal-header">
+        <div>
+          <h3 id="drawIconTitle">Draw Your Icon</h3>
+          <p class="muted small" style="margin:0;">Sketch a Drawful-style avatar — saved on this device and synced live in rooms!</p>
+        </div>
+        <button type="button" id="closeDrawIconModalBtn" class="btn btn-ghost btn-sm" aria-label="Close icon editor">✕</button>
+      </div>
+
+      <div class="draw-canvas-stage">
+        <canvas id="drawIconCanvas" class="draw-icon-canvas" width="240" height="240" aria-label="Draw your player icon"></canvas>
+      </div>
+
+      <!-- Copy, Export & Import Image Toolbar -->
+      <div class="draw-io-bar" role="group" aria-label="Copy and import icon">
+        <button type="button" class="btn btn-secondary btn-sm" id="drawCopyImgBtn" title="Copy icon PNG (or icon code) to clipboard">Copy Image</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="drawSavePngBtn" title="Download icon as PNG">⬇ Save PNG</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="drawImportImgBtn" title="Import an image file onto the canvas">Import Image</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="drawPasteImgBtn" title="Paste image or ICON code from clipboard (or press Ctrl+V)">Paste Image / Code</button>
+        <input type="file" id="drawImportFileInput" accept="image/*" class="hidden" />
+      </div>
+
+      <div class="draw-paste-box hidden" id="drawPasteBoxWrap">
+        <input
+          type="text"
+          id="drawPasteCodeInput"
+          class="input input-sm"
+          placeholder="Press Ctrl+V to paste an image, ICON-... code, or data:image/..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button type="button" class="btn btn-primary btn-sm" id="drawApplyPasteBtn">Apply</button>
+      </div>
+
+      <div class="draw-palette" id="drawColorPalette" role="group" aria-label="Ink colors">
+        <button type="button" class="draw-swatch active" data-draw-color="#1C1611" style="background:#1C1611;" title="Charcoal" aria-label="Charcoal"></button>
+        <button type="button" class="draw-swatch" data-draw-color="#FAF3E3" style="background:#FAF3E3;" title="Parchment" aria-label="Parchment"></button>
+        <button type="button" class="draw-swatch" data-draw-color="#8C2332" style="background:#8C2332;" title="Oxblood" aria-label="Oxblood"></button>
+        <button type="button" class="draw-swatch" data-draw-color="#B55228" style="background:#B55228;" title="Terracotta" aria-label="Terracotta"></button>
+        <button type="button" class="draw-swatch" data-draw-color="#C89B3C" style="background:#C89B3C;" title="Antique Gold" aria-label="Antique Gold"></button>
+        <button type="button" class="draw-swatch" data-draw-color="#235942" style="background:#235942;" title="Parlor Green" aria-label="Parlor Green"></button>
+        <button type="button" class="draw-swatch" data-draw-color="#2B4C6F" style="background:#2B4C6F;" title="Prussian Blue" aria-label="Prussian Blue"></button>
+        <button type="button" class="draw-swatch" data-draw-color="#5E3868" style="background:#5E3868;" title="Mulberry" aria-label="Mulberry"></button>
+        <button type="button" class="draw-swatch" data-draw-color="#9E475C" style="background:#9E475C;" title="Dusty Rose" aria-label="Dusty Rose"></button>
+        <button type="button" class="draw-swatch" data-draw-color="#8B5E3C" style="background:#8B5E3C;" title="Walnut" aria-label="Walnut"></button>
+      </div>
+
+      <div class="draw-toolbar">
+        <div class="draw-tool-group">
+          <button type="button" class="btn btn-secondary btn-sm active" id="drawToolBrush" title="Brush tool">Brush</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="drawToolEraser" title="Eraser tool">Eraser</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="drawFillBgBtn" title="Fill background with selected color">Fill BG</button>
+        </div>
+        <div class="draw-size-group" role="group" aria-label="Brush size">
+          <button type="button" class="draw-size-btn" data-draw-size="4" title="Small brush" aria-label="Small brush"><span style="width:6px;height:6px;"></span></button>
+          <button type="button" class="draw-size-btn active" data-draw-size="9" title="Medium brush" aria-label="Medium brush"><span style="width:11px;height:11px;"></span></button>
+          <button type="button" class="draw-size-btn" data-draw-size="16" title="Large brush" aria-label="Large brush"><span style="width:16px;height:16px;"></span></button>
+        </div>
+      </div>
+
+      <div class="modal-actions draw-modal-footer">
+        <div class="draw-history-btns">
+          <button type="button" id="drawUndoBtn" class="btn btn-ghost btn-sm" disabled>↩Undo</button>
+          <button type="button" id="drawClearBtn" class="btn btn-ghost btn-sm">Clear</button>
+        </div>
+        <div class="draw-save-btns">
+          <button type="button" id="cancelDrawIconBtn" class="btn btn-ghost btn-sm">Cancel</button>
+          <button type="button" id="saveDrawIconBtn" class="btn btn-primary btn-sm">Save Icon</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How To Play Modal -->
+  <div class="modal-backdrop hidden" id="howToPlayOverlayBackdrop" role="dialog" aria-modal="true" aria-labelledby="howToPlayOverlayLabel">
+    <div class="modal-card how-to-play-modal-card">
+      <div class="how-to-play-label" id="howToPlayOverlayLabel">HOW TO PLAY</div>
+      <p class="how-to-play-lead" id="howToPlayOverlayLead">Everyone sees the same question together, votes live, sees round scores, then finishes with the full scoreboard.</p>
+      <div class="how-to-play-steps" id="howToPlayOverlaySteps">
+        <span><strong>1. Ready:</strong> Click Ready once you are in the lobby.</span>
+        <span><strong>2. Vote Together:</strong> Each round reveals one prompt for everyone at once.</span>
+        <span><strong>3. Score &amp; Finale:</strong> Tallies reveal after every round, culminating in the podium.</span>
+        <span><strong>4. Double Trouble Round:</strong> The final round is mandatory 2× stakes — every vote counts double, with big bonuses for nailing the group's pick and a -50 pt penalty if you miss.</span>
+      </div>
+      <div class="modal-actions" style="justify-content:flex-end;margin-top:16px;">
+        <button type="button" id="howToPlayOkBtn" class="btn btn-primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tiny Bottom-Left Room Open Timer -->
+  <div class="room-open-timer-corner hidden" id="roomOpenTimerCorner" title="How long this room has been open">
+    Room <span id="roomOpenTimerDisplay">00:00</span>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Vintage Stereo Speaker Music Radio Box -->
+  <div class="radio-mobile-backdrop hidden" id="radioMobileBackdrop" aria-hidden="true"></div>
+  <aside class="music-radio-box" id="musicRadioBox" aria-label="Parlor Music Radio">
+    <div class="radio-body">
+      <div class="radio-speaker-grille" aria-hidden="true">
+        <svg class="radio-speaker-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <clipPath id="radioSpeakerClip">
+              <circle cx="32" cy="32" r="31" />
+            </clipPath>
+            <pattern id="radioClothPattern" width="6" height="6" patternUnits="userSpaceOnUse">
+              <rect width="6" height="6" fill="var(--radio-cloth-bg)" />
+              <rect x="0.8" y="0.8" width="1.8" height="1.8" rx="0.4" fill="var(--radio-cloth-dot)" opacity="0.58" />
+              <rect x="3.4" y="3.4" width="1.8" height="1.8" rx="0.4" fill="var(--radio-cloth-dot)" opacity="0.45" />
+            </pattern>
+          </defs>
+          <g clip-path="url(#radioSpeakerClip)">
+            <rect width="64" height="64" fill="url(#radioClothPattern)" />
+            <g class="radio-slats-diag-a" transform="rotate(-45 32 32)">
+              <g stroke="var(--radio-slat-shadow)" stroke-width="5.2"><line x1="-18" y1="8" x2="82" y2="8" /><line x1="-18" y1="20" x2="82" y2="20" /><line x1="-18" y1="32" x2="82" y2="32" /><line x1="-18" y1="44" x2="82" y2="44" /><line x1="-18" y1="56" x2="82" y2="56" /></g>
+              <g stroke="var(--radio-slat-fill)" stroke-width="3.6"><line x1="-18" y1="8" x2="82" y2="8" /><line x1="-18" y1="20" x2="82" y2="20" /><line x1="-18" y1="32" x2="82" y2="32" /><line x1="-18" y1="44" x2="82" y2="44" /><line x1="-18" y1="56" x2="82" y2="56" /></g>
+              <g stroke="var(--radio-slat-hi)" stroke-width="1"><line x1="-18" y1="6.9" x2="82" y2="6.9" /><line x1="-18" y1="18.9" x2="82" y2="18.9" /><line x1="-18" y1="30.9" x2="82" y2="30.9" /><line x1="-18" y1="42.9" x2="82" y2="42.9" /><line x1="-18" y1="54.9" x2="82" y2="54.9" /></g>
+            </g>
+            <g class="radio-slats-diag-b" transform="rotate(45 32 32)">
+              <g stroke="var(--radio-slat-shadow)" stroke-width="5.2"><line x1="-18" y1="8" x2="82" y2="8" /><line x1="-18" y1="20" x2="82" y2="20" /><line x1="-18" y1="32" x2="82" y2="32" /><line x1="-18" y1="44" x2="82" y2="44" /><line x1="-18" y1="56" x2="82" y2="56" /></g>
+              <g stroke="var(--radio-slat-fill)" stroke-width="3.6"><line x1="-18" y1="8" x2="82" y2="8" /><line x1="-18" y1="20" x2="82" y2="20" /><line x1="-18" y1="32" x2="82" y2="32" /><line x1="-18" y1="44" x2="82" y2="44" /><line x1="-18" y1="56" x2="82" y2="56" /></g>
+              <g stroke="var(--radio-slat-hi)" stroke-width="1"><line x1="-18" y1="6.9" x2="82" y2="6.9" /><line x1="-18" y1="18.9" x2="82" y2="18.9" /><line x1="-18" y1="30.9" x2="82" y2="30.9" /><line x1="-18" y1="42.9" x2="82" y2="42.9" /><line x1="-18" y1="54.9" x2="82" y2="54.9" /></g>
+            </g>
+            <circle cx="32" cy="32" r="30.5" fill="none" stroke="rgba(0,0,0,0.48)" stroke-width="3" />
+          </g>
+        </svg>
+      </div>
+      <div class="radio-console">
+        <div class="radio-header">
+          <span class="radio-brand">Parlor Radio</span>
+          <button type="button" class="radio-icon-btn radio-collapse-btn" id="radioCollapseBtn" title="Minimize radio" aria-label="Minimize radio">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="radio-lcd">
+          <div class="radio-lcd-top">
+            <span class="radio-lcd-state">
+              <span class="radio-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="radio-status-label" id="radioStatusLabel">STANDBY</span>
+            </span>
+            <span class="radio-track-num" id="radioTrackNum">1 / 5</span>
+          </div>
+          <div class="radio-track-title" id="radioTrackTitle">Cozy Game Night</div>
+        </div>
+        <div class="radio-controls">
+          <button type="button" class="radio-icon-btn" id="radioPrevBtn" title="Previous track" aria-label="Previous track">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="1.5" y="2" width="1.6" height="8" rx="0.5"/><path d="M10.5 2.2L4.2 6l6.3 3.8V2.2z"/></svg>
+          </button>
+          <button type="button" class="radio-icon-btn radio-icon-btn-primary" id="radioPlayPauseBtn" title="Play / Pause music" aria-label="Play or pause music">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 2l7 4-7 4V2z"/></svg>
+          </button>
+          <button type="button" class="radio-icon-btn" id="radioNextBtn" title="Next track" aria-label="Next track">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M1.5 2.2L7.8 6l-6.3 3.8V2.2z"/><rect x="8.9" y="2" width="1.6" height="8" rx="0.5"/></svg>
+          </button>
+          <button type="button" class="radio-icon-btn" id="radioShuffleBtn" title="Shuffle: Off" aria-label="Toggle shuffle mode" aria-pressed="false">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5h2l4.5 5h2.5"/><path d="M9 7l1.5 1.5L9 10"/><path d="M1.5 8.5h2l1.6-1.8"/><path d="M7.2 4.5L8 3.5h2.5"/><path d="M9 2l1.5 1.5L9 5"/></svg>
+          </button>
+          <button type="button" class="radio-icon-btn" id="radioMuteBtn" title="Mute / Unmute music" aria-label="Mute or unmute music">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M1.5 4.2h2.3L7 1.8v8.4L3.8 7.8H1.5V4.2z"/><path d="M8.7 4a2.8 2.8 0 010 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </button>
+          <div class="radio-vol-wheel-wrap">
+            <span class="radio-vol-label">Vol</span>
+            <div
+              class="radio-vol-wheel"
+              id="radioVolumeWheel"
+              role="slider"
+              tabindex="0"
+              aria-label="Radio volume wheel"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="35"
+              title="Volume: 35% — drag or scroll to turn"
+            >
+              <img class="radio-vol-knob-img" id="radioVolumeKnobImg" src="assets/radio-knob.png" alt="" draggable="false" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

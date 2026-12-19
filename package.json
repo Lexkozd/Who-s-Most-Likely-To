@@ -1,0 +1,12 @@
+{
+  "name": "most-likely-to-survey",
+  "version": "1.0.0",
+  "description": "Party-quiz style 'Who is most likely to...' friend group survey with live results leaderboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
